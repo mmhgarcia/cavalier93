@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora ECU - 2.8L V6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Elimina las flechas de los inputs numéricos */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-gray-800 rounded-2xl shadow-xl border border-gray-700 p-6 space-y-6">
+
+    <div class="text-center">
+      <h1 class="text-xl font-bold tracking-wide text-cyan-400 uppercase">Calculadora ECU</h1>
+      <p class="text-xs text-gray-400 mt-1">Monitoreo de Inyección Paralela</p>
+    </div>
+
+    <form id="ecuForm" onsubmit="event.preventDefault();" class="space-y-5">
+
+      <div>
+        <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider block mb-2">Banco A (Paralelo)</span>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 text-center font-mono">#1 (Ω)</label>
+            <input type="number" id="input1" step="0.01" min="0" placeholder="0.00"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-1 text-center text-white focus:outline-none focus:border-cyan-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 text-center font-mono">#3 (Ω)</label>
+            <input type="number" id="input3" step="0.01" min="0" placeholder="0.00"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-1 text-center text-white focus:outline-none focus:border-cyan-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 text-center font-mono">#5 (Ω)</label>
+            <input type="number" id="input5" step="0.01" min="0" placeholder="0.00"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-1 text-center text-white focus:outline-none focus:border-cyan-500 text-sm">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="text-xs font-semibold text-amber-500 uppercase tracking-wider block mb-2">Banco B (Paralelo)</span>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 text-center font-mono">#2 (Ω)</label>
+            <input type="number" id="input2" step="0.01" min="0" placeholder="0.00"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-1 text-center text-white focus:outline-none focus:border-amber-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 text-center font-mono">#4 (Ω)</label>
+            <input type="number" id="input4" step="0.01" min="0" placeholder="0.00"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-1 text-center text-white focus:outline-none focus:border-amber-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 text-center font-mono">#6 (Ω)</label>
+            <input type="number" id="input6" step="0.01" min="0" placeholder="0.00"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-1 text-center text-white focus:outline-none focus:border-amber-500 text-sm">
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="grid grid-cols-2 gap-4 bg-gray-900/40 p-3 rounded-xl border border-gray-700/60 text-center font-mono text-xs">
+        <div>
+          <span class="text-gray-400 block text-[10px] uppercase">Req Banco A</span>
+          <span id="totalBancoA" class="text-cyan-400 font-bold text-base">0.00 Ω</span>
+        </div>
+        <div class="border-l border-gray-700">
+          <span class="text-gray-400 block text-[10px] uppercase">Req Banco B</span>
+          <span id="totalBancoB" class="text-amber-500 font-bold text-base">0.00 Ω</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 pt-1">
+        <button type="button" onclick="resetForm()"
+          class="w-full bg-transparent border border-gray-600 text-gray-300 font-medium py-3 px-4 rounded-xl active:bg-gray-700 text-sm uppercase tracking-wider">
+          Reset
+        </button>
+        <button type="button" onclick="calcularECU()"
+          class="w-full bg-cyan-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg active:bg-cyan-700 text-sm uppercase tracking-wider">
+          Calcular
+        </button>
+      </div>
+
+      <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/50 text-xs leading-relaxed space-y-2">
+        <p class="text-gray-300">
+          Para que el motor <span class="text-white font-semibold">2.8L V6</span> opere de forma totalmente estable y la
+          ECU trabaje en su <span class="text-cyan-400 font-semibold">"zona de confort"</span> (es decir, fresca y sin
+          riesgo de quemar sus transistores), la resistencia integral o combinada de cada banco debe mantenerse en un
+          rango de <span class="text-cyan-400 font-mono font-bold">4.8 Ω</span> a <span
+            class="text-cyan-400 font-mono font-bold">5.4 Ω</span>.
+        </p>
+        <div class="h-px bg-gray-700/40 my-1"></div>
+        <p class="text-gray-400 text-[11px]">
+          <span class="text-red-400 font-semibold">⚠️ Riesgo Crítico:</span> Cualquier valor por debajo de <span
+            class="text-red-400 font-mono font-bold">4.5 Ω</span> pone en riesgo crítico a la computadora, y cualquier
+          valor por encima de <span class="text-amber-400 font-mono font-bold">5.8 Ω</span> hará que el motor falle por
+          falta de combustible.
+        </p>
+      </div>
+    </form>
+
+    <div id="resultadoContenedor" class="hidden mt-4 p-4 rounded-xl border">
+      <span id="resultadoTitulo" class="text-xs font-semibold uppercase tracking-wider block mb-1"></span>
+      <p id="resultadoTexto" class="text-sm font-mono"></p>
+    </div>
+
+  </div>
+
+  <script>
+    function calcularParalelo(valores) {
+      let sumaReciprocos = 0;
+      let activas = 0;
+
+      valores.forEach(val => {
+        if (val > 0) {
+          sumaReciprocos += (1 / val);
+          activas++;
+        }
+      });
+
+      return activas > 0 ? (1 / sumaReciprocos) : 0;
+    }
+
+    function calcularECU() {
+      const inputs = ['input1', 'input3', 'input5', 'input2', 'input4', 'input6'];
+      let tieneError = false;
+
+      for (let id of inputs) {
+        const val = parseFloat(document.getElementById(id).value);
+        if (!isNaN(val) && val < 0) {
+          tieneError = true;
+          break;
+        }
+      }
+
+      const contenedor = document.getElementById('resultadoContenedor');
+      const titulo = document.getElementById('resultadoTitulo');
+      const texto = document.getElementById('resultadoTexto');
+      const lblTotalA = document.getElementById('totalBancoA');
+      const lblTotalB = document.getElementById('totalBancoB');
+
+      if (tieneError) {
+        titulo.innerText = "Error de Validación:";
+        titulo.className = "text-xs font-semibold text-red-400 uppercase tracking-wider block mb-1";
+        texto.innerText = "Los valores de resistencia no pueden ser inferiores a 0.00 Ω";
+        texto.className = "text-sm text-red-200 font-mono";
+        contenedor.className = "mt-4 p-4 bg-red-950/30 border border-red-900 rounded-xl";
+        contenedor.classList.remove('hidden');
+        return;
+      }
+
+      const n1 = parseFloat(document.getElementById('input1').value) || 0;
+      const n3 = parseFloat(document.getElementById('input3').value) || 0;
+      const n5 = parseFloat(document.getElementById('input5').value) || 0;
+
+      const n2 = parseFloat(document.getElementById('input2').value) || 0;
+      const n4 = parseFloat(document.getElementById('input4').value) || 0;
+      const n6 = parseFloat(document.getElementById('input6').value) || 0;
+
+      const reqA = calcularParalelo([n1, n3, n5]);
+      const reqB = calcularParalelo([n2, n4, n6]);
+
+      lblTotalA.innerText = `${reqA.toFixed(2)} Ω`;
+      lblTotalB.innerText = `${reqB.toFixed(2)} Ω`;
+
+      // Diagnóstico Dinámico basado en la leyenda técnica
+      let msgDiagnostico = "";
+      let claseContenedor = "mt-4 p-4 bg-gray-900/50 border border-gray-700 rounded-xl";
+      let claseTitulo = "text-xs font-semibold text-cyan-400 uppercase tracking-wider block mb-1";
+
+      if ((reqA > 0 && reqA < 4.5) || (reqB > 0 && reqB < 4.5)) {
+        claseContenedor = "mt-4 p-4 bg-red-950/40 border border-red-800 rounded-xl";
+        claseTitulo = "text-xs font-semibold text-red-400 uppercase tracking-wider block mb-1";
+        msgDiagnostico = "CRÍTICO: ¡Resistencia equivalente peligrosa! Riesgo inminente de sobrecalentar los transistores de la ECU.";
+      } else if (reqA > 5.8 || reqB > 5.8) {
+        claseContenedor = "mt-4 p-4 bg-amber-950/40 border border-amber-800 rounded-xl";
+        claseTitulo = "text-xs font-semibold text-amber-500 uppercase tracking-wider block mb-1";
+        msgDiagnostico = "ADVERTENCIA: Resistencia muy alta. Caída severa en el pulso de inyección (falla por falta de combustible).";
+      } else if ((reqA >= 4.8 && reqA <= 5.4) && (reqB >= 4.8 && reqB <= 5.4)) {
+        claseContenedor = "mt-4 p-4 bg-emerald-950/30 border border-emerald-800 rounded-xl";
+        claseTitulo = "text-xs font-semibold text-emerald-400 uppercase tracking-wider block mb-1";
+        msgDiagnostico = "SISTEMA ESTABLE: Ambos bancos se encuentran operando en la zona de confort de la ECU.";
+      } else {
+        msgDiagnostico = "Cálculo completado. Valores fuera de la zona óptima, pero estables para el módulo.";
+      }
+
+      titulo.innerText = "Estado del Diagnóstico:";
+      titulo.className = claseTitulo;
+      texto.innerText = msgDiagnostico;
+      texto.className = "text-sm text-gray-200";
+      contenedor.className = claseContenedor;
+      contenedor.classList.remove('hidden');
+    }
+
+    function resetForm() {
+      document.getElementById('ecuForm').reset();
+      const contenedor = document.getElementById('resultadoContenedor');
+      const texto = document.getElementById('resultadoTexto');
+      texto.innerText = "";
+      contenedor.classList.add('hidden');
+
+      document.getElementById('totalBancoA').innerText = "0.00 Ω";
+      document.getElementById('totalBancoB').innerText = "0.00 Ω";
+    }
+  </script>
+</body>
+
+</html>
